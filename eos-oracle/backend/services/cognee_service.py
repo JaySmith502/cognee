@@ -14,7 +14,7 @@ async def add_document(file_path: str, dataset_name: str) -> dict:
 
 async def run_cognify(dataset_name: str) -> dict:
     """Build/rebuild the knowledge graph for a dataset."""
-    result = await cognee.cognify(datasets=[dataset_name])
+    await cognee.cognify(datasets=[dataset_name])
     return {"status": "cognified", "dataset_name": dataset_name}
 
 
@@ -49,10 +49,31 @@ async def search_graph(
     return [item for sublist in gathered for item in sublist]
 
 
-async def get_graph_data(datasets: Optional[list[str]] = None) -> dict:
-    """Get full graph node/edge data for visualization."""
-    graph_engine = await get_graph_engine()
-    raw_nodes, raw_edges = await graph_engine.get_graph_data()
+async def get_graph_data() -> dict:
+    """Get full graph node/edge data for visualization.
+
+    Sets user/dataset context so the scoped graph engine returns data
+    from the user's knowledge bases (multi-tenant isolation).
+    """
+    from cognee.modules.users.methods import get_default_user
+    from cognee.context_global_variables import set_database_global_context_variables
+
+    user = await get_default_user()
+    ds_list = await cognee.datasets.list_datasets()
+
+    # Aggregate graph data across all datasets
+    all_nodes = []
+    all_edges = []
+
+    for ds in ds_list:
+        await set_database_global_context_variables(ds.id, user.id)
+        graph_engine = await get_graph_engine()
+        raw_nodes, raw_edges = await graph_engine.get_graph_data()
+        all_nodes.extend(raw_nodes)
+        all_edges.extend(raw_edges)
+
+    raw_nodes = all_nodes
+    raw_edges = all_edges
 
     nodes = []
     for node_id, props in raw_nodes:

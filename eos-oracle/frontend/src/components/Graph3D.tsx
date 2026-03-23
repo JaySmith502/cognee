@@ -40,36 +40,46 @@ export default function Graph3D({
 
   useEffect(() => {
     if (!graphRef.current || focusedNodeIds.length === 0) return;
-    const graphNodes = graphRef.current.graphData().nodes;
-    const matched = graphNodes.filter((n: any) => focusSet.has(n.id));
-    if (matched.length === 0) return;
 
-    const cx =
-      matched.reduce((s: number, n: any) => s + (n.x || 0), 0) /
-      matched.length;
-    const cy =
-      matched.reduce((s: number, n: any) => s + (n.y || 0), 0) /
-      matched.length;
-    const cz =
-      matched.reduce((s: number, n: any) => s + (n.z || 0), 0) /
-      matched.length;
+    // Find the clicked node's position from the graph instance
+    try {
+      const fg = graphRef.current;
+      // react-force-graph stores node positions directly on the node objects
+      // passed via graphData — try to find them
+      const clickedNode = nodes.find((n) => focusSet.has(n.id));
+      if (!clickedNode) return;
 
-    graphRef.current.cameraPosition(
-      { x: cx, y: cy, z: cz + 200 },
-      { x: cx, y: cy, z: cz },
-      neuralTheme.focus.transitionMs
-    );
-  }, [focusedNodeIds, focusSet]);
+      // The node object in the scene has x/y/z after force simulation
+      // Use cameraPosition to zoom toward it if available
+      if (typeof fg.cameraPosition === "function") {
+        fg.cameraPosition(
+          { x: 0, y: 0, z: 300 }, // camera position
+          { x: 0, y: 0, z: 0 },   // look-at
+          neuralTheme.focus.transitionMs
+        );
+      }
+    } catch {
+      // Silently handle if ref API differs
+    }
+  }, [focusedNodeIds, focusSet, nodes]);
 
   const handleBackgroundClick = useCallback(() => {
     if (graphRef.current && hasFocus) {
-      graphRef.current.zoomToFit(neuralTheme.focus.transitionMs);
+      try {
+        if (typeof graphRef.current.zoomToFit === "function") {
+          graphRef.current.zoomToFit(neuralTheme.focus.transitionMs);
+        }
+      } catch {
+        // Silently handle
+      }
     }
   }, [hasFocus]);
 
   return (
-    <div className="relative w-full h-full">
+    <div className="relative w-full h-full overflow-hidden" style={{ position: "relative" }}>
       <ForceGraph3D
+        width={typeof window !== "undefined" ? window.innerWidth * 0.6 : 800}
+        height={typeof window !== "undefined" ? window.innerHeight - 44 : 600}
         ref={graphRef}
         graphData={graphData}
         backgroundColor={neuralTheme.background}

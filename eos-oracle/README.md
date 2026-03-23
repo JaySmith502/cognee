@@ -5,24 +5,30 @@ and provides graph-backed chat with 3D neural network visualization.
 
 ## Quick Start
 
+All commands run from the **project root** (`cognee/`), not from `eos-oracle/`.
+
 ### 1. Ingest books
 
 ```bash
-python ingest_eos.py
+uv run python eos-oracle/ingest_eos.py
 ```
+
+This scans `~/Documents/3 Resources/Books/EOS/` for PDFs and builds the knowledge graph. Takes several minutes for 5 books.
 
 ### 2. Start backend
 
 ```bash
-cd backend
-python -m uvicorn main:app --reload --port 8080
+cd eos-oracle/backend
+uv run python -m uvicorn main:app --reload --port 8080
 ```
+
+API available at http://localhost:8080 (Swagger docs at http://localhost:8080/docs)
 
 ### 3. Start frontend
 
 ```bash
-cd frontend
-npm install
+cd eos-oracle/frontend
+npm install   # first time only
 npm run dev
 ```
 
