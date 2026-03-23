@@ -1,4 +1,5 @@
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Request
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -7,9 +8,17 @@ from starlette.responses import Response
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from config import get_app_title
-from routers import graph, chat, documents, config_router, knowledge_bases, context
+from routers import graph, chat, documents, config_router, knowledge_bases, context, stats
 
-app = FastAPI(title="EOS Oracle API")
+
+@asynccontextmanager
+async def lifespan(app_instance):
+    from services.stats_service import init_db
+    await init_db()
+    yield
+
+
+app = FastAPI(title="EOS Oracle API", lifespan=lifespan)
 
 
 class ForceCORSMiddleware(BaseHTTPMiddleware):
@@ -43,6 +52,7 @@ app.include_router(documents.router)
 app.include_router(config_router.router)
 app.include_router(knowledge_bases.router)
 app.include_router(context.router)
+app.include_router(stats.router)
 
 
 @app.get("/api/health")
