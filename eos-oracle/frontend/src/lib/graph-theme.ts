@@ -15,7 +15,7 @@ export const neuralTheme = {
   edgeOpacity: 0.35,
   edgeWidth: 1.5,
   focus: {
-    dimOpacity: 0.12,
+    dimOpacity: 0.08,
     brightOpacity: 1.0,
     transitionMs: 800,
   },

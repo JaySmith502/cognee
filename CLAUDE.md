@@ -6,22 +6,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Cognee is an open-source AI memory platform that transforms raw data into persistent knowledge graphs for AI agents. It replaces traditional RAG (Retrieval-Augmented Generation) with an ECL (Extract, Cognify, Load) pipeline combining vector search, graph databases, and LLM-powered entity extraction.
 
-**Requirements**: Python 3.9 - 3.12
+**Requirements**: Python 3.10 - 3.13
 
 ## Development Commands
 
 ### Setup
 ```bash
-# Create virtual environment (recommended: uv)
-uv venv && source .venv/bin/activate
+# Install with all dev deps and extras (recommended)
+uv sync --dev --all-extras --reinstall
 
-# Install with pip, poetry, or uv
-uv pip install -e .
-
-# Install with dev dependencies
-uv pip install -e ".[dev]"
-
-# Install with specific extras
+# Or install with specific extras only
 uv pip install -e ".[postgres,neo4j,docs,chromadb]"
 
 # Set up pre-commit hooks
@@ -416,11 +410,11 @@ Implementation: `cognee/modules/ontology/`
 
 ## Branching Strategy
 
-**IMPORTANT**: Always branch from `dev`, not `main`. The `dev` branch is the active development branch.
+Branch from `main` for new work.
 
 ```bash
-git checkout dev
-git pull origin dev
+git checkout main
+git pull origin main
 git checkout -b feature/your-feature-name
 ```
 
@@ -432,6 +426,7 @@ git checkout -b feature/your-feature-name
 - **Pre-commit hooks**: Run ruff linting and formatting automatically
 - **Type hints**: Encouraged (mypy checks enabled)
 - **Important**: Always run `pre-commit run --all-files` before committing to catch formatting issues
+- **PR titles**: Use conventional commit style (CI validates semantic PR titles). Examples: `feat(graph): add temporal edge weighting`, `fix(api): handle missing auth cookie`
 
 ## Testing Strategy
 

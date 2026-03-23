@@ -26,6 +26,7 @@ export default function Home() {
               edges={data.edges}
               focusedNodeIds={focusedNodeIds}
               onNodeClick={(node) => setFocusedNodeIds([node.id])}
+              onClearFocus={() => setFocusedNodeIds([])}
             />
           )}
         </div>

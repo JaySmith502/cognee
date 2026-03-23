@@ -67,17 +67,31 @@ async def chat_completion(
         response_text = "No results found in the knowledge graph."
 
     # 4. Extract [[referenced nodes]] from the response
-    referenced = re.findall(r"\[\[(.+?)\]\]", response_text)
+    bracketed = re.findall(r"\[\[(.+?)\]\]", response_text)
 
     # 5. Match referenced names to actual node IDs
+    #    First try bracket matches, then fuzzy-match node names found in response text
+    graph_data = await get_graph_data()
+    node_name_to_id = {n["name"].lower(): n["id"] for n in graph_data["nodes"]}
     referenced_node_ids = []
-    if referenced:
-        graph_data = await get_graph_data()
-        node_name_to_id = {n["name"].lower(): n["id"] for n in graph_data["nodes"]}
-        for ref in referenced:
-            node_id = node_name_to_id.get(ref.lower())
-            if node_id:
-                referenced_node_ids.append(node_id)
+    seen_ids = set()
+
+    # Exact bracket matches
+    for ref in bracketed:
+        node_id = node_name_to_id.get(ref.lower())
+        if node_id and node_id not in seen_ids:
+            referenced_node_ids.append(node_id)
+            seen_ids.add(node_id)
+
+    # Fuzzy: find node names mentioned in the response text (min 4 chars to avoid noise)
+    response_lower = response_text.lower()
+    for name, node_id in node_name_to_id.items():
+        if len(name) >= 4 and node_id not in seen_ids and name in response_lower:
+            referenced_node_ids.append(node_id)
+            seen_ids.add(node_id)
+
+    # Cap at 15 most relevant nodes to avoid over-highlighting
+    referenced_node_ids = referenced_node_ids[:15]
 
     # 6. Clean the brackets from display text
     clean_response = re.sub(r"\[\[(.+?)\]\]", r"\1", response_text)

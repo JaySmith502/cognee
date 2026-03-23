@@ -75,11 +75,34 @@ async def get_graph_data() -> dict:
     raw_nodes = all_nodes
     raw_edges = all_edges
 
+    # Task 4: Filter out non-concept nodes (DocumentChunk, TextDocument, TextSummary)
+    FILTERED_TYPES = {"DocumentChunk", "TextDocument", "TextSummary"}
+    kept_ids = set()
+    filtered_nodes = []
+    for node_id, props in raw_nodes:
+        node_type = props.get("type", props.get("_type", "unknown"))
+        if node_type not in FILTERED_TYPES:
+            kept_ids.add(str(node_id))
+            filtered_nodes.append((node_id, props))
+
+    # Remove edges that touch filtered nodes
+    filtered_edges = []
+    for source_id, target_id, rel_name, props in raw_edges:
+        if str(source_id) in kept_ids and str(target_id) in kept_ids:
+            filtered_edges.append((source_id, target_id, rel_name, props))
+
+    raw_nodes = filtered_nodes
+    raw_edges = filtered_edges
+
     nodes = []
     for node_id, props in raw_nodes:
+        name = props.get("name", "")
+        if not name or (len(name) > 36 and all(c in "0123456789abcdef-" for c in name)):
+            # Fall back to description or type
+            name = props.get("description", "")[:50] or props.get("type", props.get("_type", "unnamed"))
         nodes.append({
             "id": str(node_id),
-            "name": props.get("name", props.get("id", str(node_id))),
+            "name": name,
             "type": props.get("type", props.get("_type", "unknown")),
             "description": props.get("description", ""),
         })
