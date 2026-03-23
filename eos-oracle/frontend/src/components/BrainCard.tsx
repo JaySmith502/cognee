@@ -55,14 +55,14 @@ export default function BrainCard({
       className="relative cursor-pointer rounded-xl p-5 transition-all"
       style={{
         background: "#1e293b",
-        border: `2px solid ${selected ? color : "#334155"}`,
+        border: `2px solid ${selected ? "#22d3ee" : "#334155"}`,
       }}
     >
       {/* Selection checkbox */}
       <div
         className="absolute top-3 right-3 w-5 h-5 rounded flex items-center justify-center"
         style={{
-          background: selected ? color : "transparent",
+          background: selected ? "#22d3ee" : "transparent",
           border: selected ? "none" : "2px solid #475569",
         }}
       >
