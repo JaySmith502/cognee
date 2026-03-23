@@ -15,6 +15,12 @@ export default function NavBar({ title }: { title: string }) {
           Knowledge Graph
         </Link>
         <Link
+          href="/brains"
+          className="px-3 py-1 text-sm text-[#94a3b8] hover:text-[#e2e8f0] transition-colors"
+        >
+          Brains
+        </Link>
+        <Link
           href="/admin"
           className="px-3 py-1.5 text-sm text-[#94a3b8] bg-[#1e293b] border border-[#374151] rounded hover:bg-[#374151] transition-colors"
         >
