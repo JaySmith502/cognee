@@ -141,3 +141,158 @@ async def get_query_history(limit: int = 50) -> list[dict]:
             }
             for r in rows
         ]
+
+
+async def refresh_kb_snapshots() -> list[dict]:
+    """Refresh KB snapshots from cognee's graph engine and config.
+
+    Sets display_name from KB config on first insert.
+    Does not overwrite existing display_name on refresh.
+    """
+    from services.cognee_service import get_graph_data, list_datasets
+    from config import load_config
+
+    datasets = await list_datasets()
+    config = load_config()
+    snapshots = []
+
+    from cognee.modules.users.methods import get_default_user
+    from cognee.context_global_variables import set_database_global_context_variables
+    from cognee.infrastructure.databases.graph import get_graph_engine
+    from uuid import UUID
+    import cognee
+
+    user = await get_default_user()
+
+    async with aiosqlite.connect(DB_PATH) as db:
+        for ds in datasets:
+            dataset_name = ds["name"]
+
+            # Get node/edge counts from graph engine
+            await set_database_global_context_variables(UUID(ds["id"]), user.id)
+            graph_engine = await get_graph_engine()
+            raw_nodes, raw_edges = await graph_engine.get_graph_data()
+            node_count = len(raw_nodes)
+            edge_count = len(raw_edges)
+
+            # Get doc count from cognee dataset
+            try:
+                ds_obj = await cognee.datasets.get_dataset(UUID(ds["id"]))
+                doc_count = len(ds_obj.data) if hasattr(ds_obj, "data") and ds_obj.data else 0
+            except Exception:
+                doc_count = 0
+
+            # Get display name from config, fallback to dataset_name
+            kb_config = config.get("knowledge_bases", {}).get(dataset_name, {})
+            default_display_name = kb_config.get("name", dataset_name)
+
+            now = datetime.now(timezone.utc).isoformat()
+
+            # Check if snapshot exists
+            existing = await db.execute_fetchall(
+                "SELECT display_name, last_cognify FROM kb_snapshots WHERE dataset_name = ?",
+                (dataset_name,),
+            )
+            if existing:
+                # Update counts but preserve display_name and last_cognify
+                display_name = existing[0][0]
+                last_cognify = existing[0][1]
+                await db.execute(
+                    """UPDATE kb_snapshots
+                       SET node_count = ?, edge_count = ?, doc_count = ?, updated_at = ?
+                       WHERE dataset_name = ?""",
+                    (node_count, edge_count, doc_count, now, dataset_name),
+                )
+            else:
+                # Insert new snapshot — set last_cognify to now if graph has data
+                display_name = default_display_name
+                last_cognify = now if node_count > 0 else None
+                await db.execute(
+                    """INSERT INTO kb_snapshots
+                       (dataset_name, display_name, node_count, edge_count, doc_count,
+                        last_cognify, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    (dataset_name, display_name, node_count, edge_count, doc_count,
+                     last_cognify, now),
+                )
+
+            snapshots.append({
+                "dataset_name": dataset_name,
+                "display_name": display_name,
+                "node_count": node_count,
+                "edge_count": edge_count,
+                "doc_count": doc_count,
+                "last_cognify": last_cognify,
+                "updated_at": now,
+            })
+
+        await db.commit()
+
+    return snapshots
+
+
+async def get_all_kb_snapshots() -> list[dict]:
+    """Return all KB snapshots."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        rows = await db.execute_fetchall(
+            """SELECT dataset_name, display_name, node_count, edge_count,
+                      doc_count, last_cognify, updated_at
+               FROM kb_snapshots ORDER BY display_name"""
+        )
+        return [
+            {
+                "dataset_name": r[0],
+                "display_name": r[1],
+                "node_count": r[2],
+                "edge_count": r[3],
+                "doc_count": r[4],
+                "last_cognify": r[5],
+                "updated_at": r[6],
+            }
+            for r in rows
+        ]
+
+
+async def get_kb_snapshot(dataset_name: str) -> dict | None:
+    """Return a single KB snapshot."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        rows = await db.execute_fetchall(
+            """SELECT dataset_name, display_name, node_count, edge_count,
+                      doc_count, last_cognify, updated_at
+               FROM kb_snapshots WHERE dataset_name = ?""",
+            (dataset_name,),
+        )
+        if not rows:
+            return None
+        r = rows[0]
+        return {
+            "dataset_name": r[0],
+            "display_name": r[1],
+            "node_count": r[2],
+            "edge_count": r[3],
+            "doc_count": r[4],
+            "last_cognify": r[5],
+            "updated_at": r[6],
+        }
+
+
+async def rename_kb(dataset_name: str, display_name: str) -> bool:
+    """Rename a KB's display name. Returns True if found and updated."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        cursor = await db.execute(
+            "UPDATE kb_snapshots SET display_name = ? WHERE dataset_name = ?",
+            (display_name, dataset_name),
+        )
+        await db.commit()
+        return cursor.rowcount > 0
+
+
+async def update_last_cognify(dataset_name: str) -> None:
+    """Set last_cognify to now for a dataset. Call after cognify completes."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        now = datetime.now(timezone.utc).isoformat()
+        await db.execute(
+            "UPDATE kb_snapshots SET last_cognify = ? WHERE dataset_name = ?",
+            (now, dataset_name),
+        )
+        await db.commit()
