@@ -1,6 +1,11 @@
 import type { ChatMessage as MessageType } from "@/lib/types";
 import TraversalStats from "./TraversalStats";
 
+function formatTokens(n: number): string {
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
+  return String(n);
+}
+
 export default function ChatMessage({ message }: { message: MessageType }) {
   if (message.role === "user") {
     return (
@@ -11,6 +16,9 @@ export default function ChatMessage({ message }: { message: MessageType }) {
       </div>
     );
   }
+
+  const hasTokenStats =
+    message.prompt_tokens !== undefined && message.prompt_tokens > 0;
 
   return (
     <div className="flex justify-start">
@@ -28,6 +36,14 @@ export default function ChatMessage({ message }: { message: MessageType }) {
         </div>
         {message.traversal_stats && (
           <TraversalStats stats={message.traversal_stats} />
+        )}
+        {hasTokenStats && (
+          <div className="px-3 py-1.5 text-xs text-[#64748b]">
+            ⚡ {formatTokens((message.prompt_tokens || 0) + (message.completion_tokens || 0))} tokens
+            ({formatTokens(message.prompt_tokens || 0)} prompt + {formatTokens(message.completion_tokens || 0)} completion)
+            {message.model ? ` · ${message.model}` : ""}
+            {message.latency_ms ? ` · ${(message.latency_ms / 1000).toFixed(1)}s` : ""}
+          </div>
         )}
       </div>
     </div>
