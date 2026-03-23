@@ -27,6 +27,10 @@ export function useChat() {
           content: result.response,
           referenced_nodes: result.referenced_nodes,
           traversal_stats: result.traversal_stats,
+          prompt_tokens: result.prompt_tokens,
+          completion_tokens: result.completion_tokens,
+          model: result.model,
+          latency_ms: result.latency_ms,
         };
         setMessages((prev) => [...prev, assistantMsg]);
         return result.referenced_nodes;

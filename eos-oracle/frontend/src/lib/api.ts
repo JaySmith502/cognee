@@ -1,3 +1,5 @@
+import type { AggregateStats, QueryHistoryItem, KBSnapshot } from "./types";
+
 const API_BASE = "";
 
 async function fetchJSON<T>(path: string, init?: RequestInit): Promise<T> {
@@ -12,7 +14,7 @@ export const api = {
   getGraph: () => fetchJSON<{ nodes: any[]; edges: any[] }>("/api/graph"),
 
   chat: (question: string, contextDocs: any[], knowledgeBases: string[]) =>
-    fetchJSON<{ response: string; referenced_nodes: string[]; traversal_stats: any }>(
+    fetchJSON<{ response: string; referenced_nodes: string[]; traversal_stats: any; prompt_tokens?: number; completion_tokens?: number; model?: string; latency_ms?: number }>(
       "/api/chat",
       {
         method: "POST",
@@ -75,4 +77,27 @@ export const api = {
     }),
   deleteKB: (datasetName: string) =>
     fetchJSON<any>(`/api/knowledge-bases/${datasetName}`, { method: "DELETE" }),
+
+  // Stats endpoints
+  getAggregateStats: () =>
+    fetchJSON<AggregateStats>("/api/stats/aggregate"),
+
+  getQueryHistory: () =>
+    fetchJSON<{ queries: QueryHistoryItem[] }>("/api/stats/queries"),
+
+  getKBSnapshots: () =>
+    fetchJSON<{ snapshots: KBSnapshot[] }>("/api/stats/kb"),
+
+  getKBSnapshot: (name: string) =>
+    fetchJSON<KBSnapshot>(`/api/stats/kb/${name}`),
+
+  refreshKBSnapshots: () =>
+    fetchJSON<{ snapshots: KBSnapshot[] }>("/api/stats/kb/refresh", { method: "POST" }),
+
+  renameKB: (datasetName: string, displayName: string) =>
+    fetchJSON<any>(`/api/stats/kb/${datasetName}/rename`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ display_name: displayName }),
+    }),
 };
