@@ -10,9 +10,11 @@ import type { KnowledgeBase } from "@/lib/types";
 export default function ChatPanel({
   knowledgeBases,
   onFocusNodes,
+  initialSelectedKBs,
 }: {
   knowledgeBases: KnowledgeBase[];
   onFocusNodes: (nodeIds: string[]) => void;
+  initialSelectedKBs?: string[];
 }) {
   const {
     messages,
@@ -23,7 +25,7 @@ export default function ChatPanel({
     sendMessage,
     addContextDoc,
     removeContextDoc,
-  } = useChat();
+  } = useChat(initialSelectedKBs);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

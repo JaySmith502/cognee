@@ -1,12 +1,17 @@
 "use client";
-import { useState } from "react";
+import { useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import NavBar from "@/components/NavBar";
 import Graph3D from "@/components/Graph3D";
 import ChatPanel from "@/components/ChatPanel";
 import { useGraphData } from "@/hooks/useGraphData";
 import { useConfig } from "@/hooks/useConfig";
 
-export default function Home() {
+function HomeContent() {
+  const searchParams = useSearchParams();
+  const kbsParam = searchParams.get("kbs");
+  const initialKBs = kbsParam ? kbsParam.split(",") : undefined;
+
   const { data, loading } = useGraphData();
   const { knowledgeBases, appTitle } = useConfig();
   const [focusedNodeIds, setFocusedNodeIds] = useState<string[]>([]);
@@ -35,9 +40,18 @@ export default function Home() {
           <ChatPanel
             knowledgeBases={knowledgeBases}
             onFocusNodes={setFocusedNodeIds}
+            initialSelectedKBs={initialKBs}
           />
         </div>
       </div>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center h-screen text-[#475569]">Loading...</div>}>
+      <HomeContent />
+    </Suspense>
   );
 }

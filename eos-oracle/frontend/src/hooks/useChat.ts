@@ -1,13 +1,20 @@
 "use client";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { api } from "@/lib/api";
 import type { ChatMessage, ContextDoc } from "@/lib/types";
 
-export function useChat() {
+export function useChat(initialKBs?: string[]) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [contextDocs, setContextDocs] = useState<ContextDoc[]>([]);
-  const [selectedKBs, setSelectedKBs] = useState<string[]>([]);
+  const [selectedKBs, setSelectedKBs] = useState<string[]>(initialKBs || []);
   const [loading, setLoading] = useState(false);
+
+  // Sync when initialKBs changes (e.g., client-side navigation from Brains page)
+  useEffect(() => {
+    if (initialKBs && initialKBs.length > 0) {
+      setSelectedKBs(initialKBs);
+    }
+  }, [initialKBs?.join(",")]);
 
   const sendMessage = useCallback(
     async (question: string) => {
