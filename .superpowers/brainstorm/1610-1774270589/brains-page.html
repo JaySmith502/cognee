@@ -1,0 +1,104 @@
+<h2>My Brains — Page Layout</h2>
+<p class="subtitle">The /brains route. Cards for each KB, multi-select, then launch into graph+chat.</p>
+
+<div class="mockup">
+  <div class="mockup-header">http://localhost:3001/brains</div>
+  <div class="mockup-body" style="background:#0a0a1a; padding:24px; min-height:500px;">
+
+    <!-- Nav bar -->
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 16px; background:#0f172a; border-radius:8px; margin-bottom:24px; border:1px solid #1e293b;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span style="color:#22d3ee; font-size:18px; font-weight:700;">⬡ EOS Oracle</span>
+        <span style="color:#475569; font-size:13px;">|</span>
+        <span style="color:#94a3b8; font-size:13px;">Graph</span>
+        <span style="color:#e2e8f0; font-size:13px; border-bottom:2px solid #22d3ee; padding-bottom:2px;">Brains</span>
+        <span style="color:#94a3b8; font-size:13px;">Admin</span>
+      </div>
+    </div>
+
+    <!-- Page header -->
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+      <div>
+        <div style="color:#e2e8f0; font-size:20px; font-weight:600;">My Brains</div>
+        <div style="color:#64748b; font-size:13px; margin-top:4px;">Select one or more knowledge graphs to explore</div>
+      </div>
+      <div id="open-btn" style="background:#22d3ee; color:#0a0a1a; padding:8px 20px; border-radius:6px; font-weight:600; font-size:13px; opacity:0.3; cursor:not-allowed;">
+        Open Selected →
+      </div>
+    </div>
+
+    <!-- Cards grid -->
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;">
+
+      <!-- Card 1 - selected state -->
+      <div style="background:#1e293b; border:2px solid #22d3ee; border-radius:12px; padding:20px; cursor:pointer; position:relative;">
+        <div style="position:absolute; top:12px; right:12px; width:20px; height:20px; border-radius:4px; background:#22d3ee; display:flex; align-items:center; justify-content:center;">
+          <span style="color:#0a0a1a; font-size:12px; font-weight:bold;">✓</span>
+        </div>
+        <div style="color:#22d3ee; font-size:28px; margin-bottom:8px;">⬡</div>
+        <div style="color:#e2e8f0; font-size:16px; font-weight:600;">EOS Knowledge</div>
+        <div style="color:#64748b; font-size:12px; margin-top:4px;">eos_knowledge</div>
+        <div style="display:flex; gap:16px; margin-top:16px; padding-top:12px; border-top:1px solid #334155;">
+          <div style="text-align:center;">
+            <div style="color:#22d3ee; font-size:18px; font-weight:600;">826</div>
+            <div style="color:#64748b; font-size:11px;">nodes</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="color:#a78bfa; font-size:18px; font-weight:600;">2,931</div>
+            <div style="color:#64748b; font-size:11px;">edges</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="color:#f59e0b; font-size:18px; font-weight:600;">5</div>
+            <div style="color:#64748b; font-size:11px;">docs</div>
+          </div>
+        </div>
+        <div style="color:#475569; font-size:11px; margin-top:12px;">Last built: Mar 22, 2026</div>
+      </div>
+
+      <!-- Card 2 - unselected -->
+      <div style="background:#1e293b; border:2px solid #334155; border-radius:12px; padding:20px; cursor:pointer; position:relative;">
+        <div style="position:absolute; top:12px; right:12px; width:20px; height:20px; border-radius:4px; border:2px solid #475569;"></div>
+        <div style="color:#a78bfa; font-size:28px; margin-bottom:8px;">⬡</div>
+        <div style="color:#e2e8f0; font-size:16px; font-weight:600;">SPIN Selling</div>
+        <div style="color:#64748b; font-size:12px; margin-top:4px;">spin_selling</div>
+        <div style="display:flex; gap:16px; margin-top:16px; padding-top:12px; border-top:1px solid #334155;">
+          <div style="text-align:center;">
+            <div style="color:#22d3ee; font-size:18px; font-weight:600;">412</div>
+            <div style="color:#64748b; font-size:11px;">nodes</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="color:#a78bfa; font-size:18px; font-weight:600;">1,205</div>
+            <div style="color:#64748b; font-size:11px;">edges</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="color:#f59e0b; font-size:18px; font-weight:600;">2</div>
+            <div style="color:#64748b; font-size:11px;">docs</div>
+          </div>
+        </div>
+        <div style="color:#475569; font-size:11px; margin-top:12px;">Last built: Mar 20, 2026</div>
+      </div>
+
+      <!-- Card 3 - empty/new -->
+      <div style="background:#0f172a; border:2px dashed #334155; border-radius:12px; padding:20px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:180px;">
+        <div style="color:#475569; font-size:32px; margin-bottom:8px;">+</div>
+        <div style="color:#64748b; font-size:14px;">Create New Brain</div>
+        <div style="color:#475569; font-size:12px; margin-top:4px;">Upload docs to build a KG</div>
+      </div>
+
+    </div>
+
+    <!-- Rename hint -->
+    <div style="color:#475569; font-size:12px; margin-top:16px; text-align:center;">
+      Double-click a brain name to rename it
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:24px;">Interactions</h3>
+<ul style="color:#94a3b8; font-size:14px; line-height:1.8;">
+  <li><strong>Click card</strong> → toggle selection (checkbox). Multi-select supported.</li>
+  <li><strong>Double-click name</strong> → inline rename (editable text field)</li>
+  <li><strong>"Open Selected →"</strong> → navigates to <code>/</code> with selected KB(s) as query params</li>
+  <li><strong>"+ Create New Brain"</strong> → modal or inline form: name + dataset_name, then redirect to admin for doc upload</li>
+  <li>Card stats (nodes/edges/docs) pulled from <code>kb_snapshots</code> table</li>
+</ul>
