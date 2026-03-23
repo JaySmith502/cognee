@@ -39,6 +39,10 @@ async def chat(request: ChatRequest):
             response=result["response"],
             referenced_nodes=result["referenced_nodes"],
             traversal_stats=TraversalStats(**result["traversal_stats"]),
+            prompt_tokens=result.get("prompt_tokens", 0),
+            completion_tokens=result.get("completion_tokens", 0),
+            model=result.get("model", ""),
+            latency_ms=result.get("latency_ms", 0),
         )
     except Exception as e:
         print(f"[CHAT ERROR] {type(e).__name__}: {e}")

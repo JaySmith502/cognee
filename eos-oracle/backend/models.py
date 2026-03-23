@@ -17,6 +17,10 @@ class ChatResponse(BaseModel):
     response: str
     referenced_nodes: list[str] = []
     traversal_stats: TraversalStats = TraversalStats()
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    model: str = ""
+    latency_ms: int = 0
 
 
 class GraphNode(BaseModel):
